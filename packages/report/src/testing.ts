@@ -53,6 +53,7 @@ export const report = (
     viewports: [1366],
     aiProvider: 'none',
     promptVersion: '1.0.0',
+    signedInAs: null,
   },
   stats: {
     pages: 3,

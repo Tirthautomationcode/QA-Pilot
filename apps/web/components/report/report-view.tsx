@@ -136,7 +136,8 @@ export function ReportView({ report: r }: { report: ReportData }) {
           {!r.run.aiProvider || r.run.aiProvider === 'none'
             ? 'off'
             : `${r.run.aiProvider} (prompt version ${r.run.promptVersion ?? 'n/a'})`}
-          . Only confirmed bugs count towards the score.
+          . {r.run.signedInAs ? `Tested while signed in as ${r.run.signedInAs}. ` : ''}Only
+          confirmed bugs count towards the score.
         </p>
       </footer>
     </main>

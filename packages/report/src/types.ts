@@ -117,6 +117,8 @@ export interface ReportData {
     viewports: number[];
     aiProvider: string | null;
     promptVersion: string | null;
+    /** Masked account the run was signed in as, or null for an anonymous run. */
+    signedInAs: string | null;
   };
   stats: {
     pages: number;

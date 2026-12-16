@@ -29,6 +29,10 @@ model Run {
   authorizationAt        DateTime?
   cancelRequested        Boolean   @default(false)
   error                  String?
+  /// AES-GCM encrypted login credentials. Set only for signed-in runs and cleared when the run ends.
+  credentials            String?
+  /// JSON: { emailMasked, loginUrl?, status } - safe to show; never contains the password.
+  authInfo               String?
 
   pages     Page[]
   scenarios Scenario[]

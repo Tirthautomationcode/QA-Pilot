@@ -5,6 +5,8 @@ export const EnvSchema = z.object({
   STORAGE_DIR: z.string().default('./storage'),
   AI_PROVIDER: z.enum(['claude-cli', 'none', 'anthropic-api']).default('claude-cli'),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** 32 bytes, base64. Encrypts login credentials while a run needs them. Created by `pnpm run setup`. */
+  CREDENTIAL_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
   WORKER_POLL_MS: z.coerce.number().int().min(250).default(2000),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(1),

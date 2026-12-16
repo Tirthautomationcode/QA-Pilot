@@ -1,9 +1,27 @@
+/* global URLSearchParams */
 // Fixture site with deliberately planted bugs. For QA Pilot's own regression tests only.
 import http from 'node:http';
 
 /** Test-only switches so a second run can show New / Fixed bugs (see /__fixture/*). */
 export const state = { brokenLinkFixed: false, newBrokenImage: false };
-export const hits = { postContact: 0, posts: [], robotsDisallowedVisited: 0, once: 0 };
+export const hits = {
+  postContact: 0,
+  posts: [],
+  robotsDisallowedVisited: 0,
+  once: 0,
+  /** POST /login requests (the only POST the portal may send, and only with a user-supplied login). */
+  loginPosts: [],
+};
+
+export const TEST_LOGIN = { email: 'qa@example.com', password: 'correct-horse-battery' };
+const loginPage = (error = '') =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Log in - Test Site</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><main><h1>Log in</h1>${error ? `<p role="alert">${error}</p>` : ''}<form action="/login" method="post"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password"><button type="submit">Log in</button></form></main></body></html>`;
+const accountPage = () =>
+  layout(
+    'My account - Test Site',
+    '<h1>My account</h1><p>Welcome back.</p><a href="/account/missing-orders">My orders</a> <a href="/account/settings">Settings</a><p>Private account page.</p>',
+  );
+const signedIn = (req) => /(?:^|; )session=ok(?:;|$)/.test(req.headers.cookie ?? '');
 
 const menuCss = `<style>.menu-btn{display:none}@media (max-width:600px){header nav a{display:none}header nav.open a{display:block}.menu-btn{display:inline-block}}</style>`;
 const menuBtn = (js) =>
@@ -138,11 +156,46 @@ const pages = {
 export function startFixture(port = 0) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
+    if (req.method === 'POST' && url.pathname === '/login') {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        const p = new URLSearchParams(body);
+        const ok = p.get('email') === TEST_LOGIN.email && p.get('password') === TEST_LOGIN.password;
+        hits.loginPosts.push(ok ? 'ok' : 'rejected');
+        if (ok) {
+          res.writeHead(302, {
+            location: '/account',
+            'set-cookie': 'session=ok; Path=/; HttpOnly',
+          });
+          return res.end();
+        }
+        res.writeHead(200, { 'content-type': 'text/html' });
+        res.end(loginPage('Invalid email or password.'));
+      });
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       hits.posts.push(`${req.method} ${url.pathname}`);
       if (url.pathname === '/contact') hits.postContact++;
       res.writeHead(200, { 'content-type': 'text/plain' });
       return res.end('received');
+    }
+    if (url.pathname === '/login') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end(loginPage());
+    }
+    if (url.pathname === '/account') {
+      if (!signedIn(req)) {
+        res.writeHead(302, { location: '/login' });
+        return res.end();
+      }
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end(accountPage());
+    }
+    if (url.pathname === '/account/settings' && signedIn(req)) {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end(layout('Settings - Test Site', '<h1>Settings</h1><p>Account settings.</p>'));
     }
     if (url.pathname.startsWith('/__fixture/')) {
       const what = url.pathname.slice('/__fixture/'.length);

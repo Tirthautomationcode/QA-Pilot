@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { EMPTY_LOGIN, LoginFields, type LoginState } from './login-fields';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Loader2, Play } from 'lucide-react';
 import {
@@ -53,6 +54,7 @@ export function StartForm() {
   const [types, setTypes] = useState<string[]>([...TESTING_TYPES]);
   const [ai, setAi] = useState(true);
   const [mode, setMode] = useState<RunConfig['mode']>('standard');
+  const [login, setLogin] = useState<LoginState>(EMPTY_LOGIN);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -66,6 +68,8 @@ export function StartForm() {
     if (!check.ok) return setError(check.error);
     if (!browsers.length || !viewports.length || !types.length)
       return setError('Select at least one browser, viewport and testing type.');
+    if (login.enabled && (!login.email.trim() || !login.password))
+      return setError('Enter the email and password, or turn off the login option.');
     setBusy(true);
     try {
       const res = await fetch('/api/runs', {
@@ -74,6 +78,15 @@ export function StartForm() {
         body: JSON.stringify({
           url,
           authorized,
+          ...(login.enabled
+            ? {
+                login: {
+                  email: login.email,
+                  password: login.password,
+                  ...(login.loginUrl.trim() ? { loginUrl: login.loginUrl } : {}),
+                },
+              }
+            : {}),
           config: {
             maxPages,
             maxDepth,
@@ -87,6 +100,7 @@ export function StartForm() {
       });
       const data = (await res.json()) as { id?: string; error?: string };
       if (!res.ok || !data.id) throw new Error(data.error ?? 'Could not start the run.');
+      setLogin(EMPTY_LOGIN); // the password does not stay in the page
       router.push(`/runs/${data.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
@@ -234,10 +248,7 @@ export function StartForm() {
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={ai} onChange={() => setAi(!ai)} /> AI visual analysis
             </label>
-            <p className="text-slate-500">
-              Logged-in testing (cookies / Playwright storageState) is not available yet; it will be
-              added with encrypted handling. Passwords are never collected.
-            </p>
+            <LoginFields value={login} onChange={setLogin} />
           </div>
         )}
       </div>

@@ -20,7 +20,12 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   if (run.status === 'queued') {
     await prisma.run.updateMany({
       where: { id, status: 'queued' },
-      data: { status: 'cancelled', cancelRequested: true, finishedAt: new Date() },
+      data: {
+        status: 'cancelled',
+        cancelRequested: true,
+        finishedAt: new Date(),
+        credentials: null,
+      },
     });
     await prisma.runEvent.create({
       data: { runId: id, level: 'warn', message: 'Run cancelled by user' },

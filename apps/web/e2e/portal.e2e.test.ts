@@ -50,6 +50,25 @@ async function waitForReport() {
   await page.getByRole('link', { name: 'View Report' }).waitFor({ timeout: 600_000 });
 }
 
+describe('login option', () => {
+  it('asks for both email and password, and never keeps the password in the page', async () => {
+    await page.goto(WEB);
+    await page.getByLabel('Website URL').fill('https://example.org');
+    await page.getByRole('button', { name: /Advanced settings/ }).click();
+    await page.getByLabel('Test this site while signed in').check();
+    await page.getByLabel(/I own this website/).check();
+    await page.getByRole('button', { name: 'Start Testing' }).click();
+    expect(await page.locator('#form-error').textContent()).toMatch(/email and password/);
+    expect(await page.getByLabel('Password').getAttribute('type')).toBe('password');
+    await page.getByLabel('Test this site while signed in').uncheck();
+    await page.getByLabel('Test this site while signed in').check();
+    expect(
+      await page.getByLabel('Password').inputValue(),
+      'turning the option off clears the password',
+    ).toBe('');
+  });
+});
+
 describe('empty and error states', () => {
   it('shows an empty history, and a friendly 404 for unknown runs', async () => {
     await page.goto(`${WEB}/history`);
@@ -220,7 +239,9 @@ describe('the portal itself passes axe-core (zero serious or critical) in light 
       await page.goto(WEB);
       await setTheme(page, theme);
       await page.getByRole('button', { name: /Advanced settings/ }).click();
-      expect(await seriousViolations(page), `${theme} advanced settings`).toEqual([]);
+      await page.getByLabel('Test this site while signed in').check(); // reveals the login fields
+      await page.getByLabel('Password').waitFor();
+      expect(await seriousViolations(page), `${theme} advanced settings with login`).toEqual([]);
     });
 
     it(`${theme}: every report tab and the details drawer`, async () => {

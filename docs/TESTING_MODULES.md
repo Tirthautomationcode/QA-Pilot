@@ -172,3 +172,7 @@ Compares a run with the previous completed run of the same **origin** (host and 
 Last result: 100% (40 of 40). `typo` and `lorem-ipsum` need an AI provider and are not counted.
 
 Two gaps found by this check and fixed: the malformed-parameter probe now covers more pages (5 / 15 / 40 by mode, `malformedParamPages`) because it needs no browser, and the deterministic journey planner now spends spare slots on pages no journey has reached yet. The malformed-parameter finding also points at the page, not the probe address, so a re-check can reproduce it.
+
+## Signed-in testing (`apps/worker/src/auth`)
+
+Optional email + password (see DECISIONS.md for the safety design). Before Discovery the worker looks for a login form (given address, then the target page, a visible "Log in" link, then common paths such as /login), classifies it (`form.ts`), fills the email and password and clicks the form's submit button inside the guard's login exception. Success means the password field is gone; otherwise the run stops with the site's own error text. Pages reached after sign-in (including the page the login lands on) are crawled and tested as that user. Logout, delete and every other submit stay blocked. `auth.int.test.ts` runs this against the fixture's `/login` and `/account` pages and checks that no password or email is left anywhere in the database.

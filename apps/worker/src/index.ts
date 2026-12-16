@@ -18,6 +18,12 @@ async function main() {
   });
   if (stale.count) logger.warn({ count: stale.count }, 'marked interrupted runs as failed');
 
+  // Safety net: credentials are only kept while a run needs them.
+  await prisma.run.updateMany({
+    where: { status: { in: ['completed', 'failed', 'cancelled'] }, credentials: { not: null } },
+    data: { credentials: null },
+  });
+
   const queue = new InProcessJobQueue(env.WORKER_CONCURRENCY);
   const stop = startPoller(queue, runPipeline, env.WORKER_POLL_MS);
   logger.info(

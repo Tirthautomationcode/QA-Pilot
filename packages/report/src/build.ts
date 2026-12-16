@@ -196,6 +196,7 @@ export async function buildReport(runId: string): Promise<ReportData | null> {
       viewports: config.viewports,
       aiProvider: run.aiProvider,
       promptVersion: run.promptVersion,
+      signedInAs: signedInAs(run.authInfo),
     },
     stats,
     quality: { score, grade: gradeFor(score), areas, formula: scoreFormulaText(W, NORM) },
@@ -224,4 +225,14 @@ export async function buildReport(runId: string): Promise<ReportData | null> {
     })),
     generatedAt: new Date().toISOString(),
   };
+}
+
+function signedInAs(authInfo: string | null): string | null {
+  if (!authInfo) return null;
+  try {
+    const a = JSON.parse(authInfo) as { emailMasked?: string; status?: string };
+    return a.status === 'signed_in' ? (a.emailMasked ?? null) : null;
+  } catch {
+    return null;
+  }
 }

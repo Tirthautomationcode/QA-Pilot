@@ -57,6 +57,8 @@ export class SafetyGuard {
   private readonly allowlist: string[];
   private readonly hostCache = new Map<string, Promise<void>>();
   private readonly seenBlocks = new Set<string>();
+  /** Origin whose POSTs are allowed while signing in (null outside the login step). */
+  private loginOrigin: string | null = null;
 
   constructor(private readonly opts: GuardOptions = {}) {
     this.allowlist = opts.thirdPartyPostAllowlist ?? DEFAULT_THIRD_PARTY_POST_ALLOWLIST;
@@ -66,6 +68,8 @@ export class SafetyGuard {
   decideRequest(req: { url: string; method: string }): RequestDecision {
     const method = req.method.toUpperCase();
     if (SAFE_METHODS.has(method)) return { action: 'allow' };
+    if (method === 'POST' && this.loginOrigin && sameOrigin(req.url, this.loginOrigin))
+      return { action: 'allow', note: 'login submit' };
     if (this.isAllowlistedThirdParty(req.url))
       return { action: 'allow', note: 'allow-listed third-party beacon' };
     return {
@@ -77,6 +81,20 @@ export class SafetyGuard {
         details: { method, url: req.url },
       },
     };
+  }
+
+  /**
+   * The ONLY exception to the no-POST rule: while a user-supplied login is submitted, POST requests to
+   * the target's own origin are allowed. PUT, PATCH and DELETE stay blocked, other origins stay blocked,
+   * and the exception ends when `fn` finishes (also on errors). Nothing else may call this.
+   */
+  async withLoginAllowed<T>(origin: string, fn: () => Promise<T>): Promise<T> {
+    this.loginOrigin = new URL(origin).origin;
+    try {
+      return await fn();
+    } finally {
+      this.loginOrigin = null;
+    }
   }
 
   private isAllowlistedThirdParty(url: string): boolean {
@@ -219,6 +237,14 @@ export class SafetyGuard {
     }
     await handle.click({ timeout: options?.timeout ?? 5000 });
     return { clicked: true };
+  }
+}
+
+function sameOrigin(url: string, origin: string): boolean {
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
   }
 }
 

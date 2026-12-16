@@ -12,6 +12,8 @@ export interface CrawlOptions {
   concurrency: number;
   delayMs: number;
   pageTimeoutMs: number;
+  /** Extra same-site pages to start from (for example the page after signing in). */
+  extraSeeds?: string[];
   includeSubdomains?: boolean;
 }
 
@@ -111,6 +113,7 @@ export async function crawl(opts: CrawlOptions, hooks: CrawlHooks): Promise<Craw
     }
   }
   if (sitemapCount) await hooks.onEvent(`Sitemap added ${sitemapCount} URL(s)`);
+  for (const u of opts.extraSeeds ?? []) queue.push({ url: u, depth: 1, parentUrl: opts.startUrl });
 
   const results: DiscoveredPage[] = [];
   let claimed = 0;

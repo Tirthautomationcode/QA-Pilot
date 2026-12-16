@@ -15,6 +15,7 @@ import { runValidation } from './validation';
 import { storeExecutiveSummary } from './validation/run-summary';
 import type { PageRef } from './modules/types';
 import { RunStoppedError, SafetyGuard, SsrfError } from './safety';
+import { clearCredentials, signInForRun } from './auth/run-login';
 
 export async function emit(runId: string, message: string, level = 'info'): Promise<void> {
   await prisma.runEvent.create({ data: { runId, message, level } });
@@ -97,6 +98,15 @@ export async function runPipeline(runId: string): Promise<void> {
       : (config.browsers[0] ?? 'chromium');
     if (!(await pool.isAvailable(browserId))) throw new Error(pool.unavailableReason(browserId));
 
+    const auth = await signInForRun({
+      runId,
+      guard,
+      pool,
+      browserId,
+      targetUrl: run.targetUrl,
+      emit: (m, l) => emit(runId, m, l),
+    });
+    if (auth) config.storageState = auth.storageState;
     await setProgress(runId, 0);
     await emit(
       runId,
@@ -112,6 +122,7 @@ export async function runPipeline(runId: string): Promise<void> {
         concurrency: qaConfig.crawl.concurrencyPerDomain,
         delayMs: qaConfig.crawl.delayMs,
         pageTimeoutMs: qaConfig.limits.pageTimeoutMs,
+        extraSeeds: auth && auth.landedUrl !== run.targetUrl ? [auth.landedUrl] : [],
       },
       {
         guard,
@@ -311,6 +322,7 @@ export async function runPipeline(runId: string): Promise<void> {
       await emit(runId, `Run failed: ${message}`, 'error');
     }
   } finally {
+    await clearCredentials(runId);
     await pool.close();
   }
 }

@@ -11,6 +11,8 @@ export type RunDto = {
   qualityScore: number | null;
   aiProvider: string | null;
   error: string | null;
+  /** Masked account the run was signed in as (never the password), or null. */
+  signedInAs: string | null;
   counts: {
     pages: number;
     scenarios: number;
@@ -22,6 +24,16 @@ export type RunDto = {
     findings: Record<string, number>;
   };
 };
+
+function signedInAs(authInfo: string | null): string | null {
+  if (!authInfo) return null;
+  try {
+    const a = JSON.parse(authInfo) as { emailMasked?: string; status?: string };
+    return a.status === 'failed' ? null : (a.emailMasked ?? null);
+  } catch {
+    return null;
+  }
+}
 
 export function toRunDto(run: Run, counts: RunDto['counts']): RunDto {
   return {
@@ -35,6 +47,7 @@ export function toRunDto(run: Run, counts: RunDto['counts']): RunDto {
     qualityScore: run.qualityScore,
     aiProvider: run.aiProvider,
     error: run.error,
+    signedInAs: signedInAs(run.authInfo),
     counts,
   };
 }

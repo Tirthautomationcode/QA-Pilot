@@ -111,6 +111,7 @@ export function reportToHtml(r: ReportData, images: Map<string, string>, baseUrl
     !r.run.aiProvider || r.run.aiProvider === 'none'
       ? 'AI analysis was off for this run.'
       : `AI analysis: ${r.run.aiProvider}, prompt version ${r.run.promptVersion ?? 'n/a'}.`;
+  const access = r.run.signedInAs ? ` Tested while signed in as ${r.run.signedInAs}.` : '';
   const body = `
 <section class="cover">
   <div class="brand">QA Pilot · Website QA report</div>
@@ -222,7 +223,7 @@ export function reportToHtml(r: ReportData, images: Map<string, string>, baseUrl
 </section>
 <section><h2>About this report</h2>
   <p class="small">${esc(r.quality.formula)}</p>
-  <p class="small">${esc(ai)} Generated ${esc(new Date(r.generatedAt).toISOString())} by QA Pilot. Only confirmed bugs count towards the score; observations are listed separately.</p>
+  <p class="small">${esc(ai + access)} Generated ${esc(new Date(r.generatedAt).toISOString())} by QA Pilot. Only confirmed bugs count towards the score; observations are listed separately.</p>
 </section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QA report – ${esc(r.run.targetUrl)}</title><style>${CSS}</style></head><body>${body}</body></html>`;
 }

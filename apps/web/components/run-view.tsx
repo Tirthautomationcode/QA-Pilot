@@ -108,6 +108,9 @@ export function RunView({ initial }: { initial: RunDto }) {
           <p className="text-xs text-slate-500">
             AI analysis: {PROVIDER_LABEL[provider ?? ''] ?? 'decided when the run starts'}
           </p>
+          {initial.signedInAs && (
+            <p className="text-xs text-slate-500">Signed-in testing as {initial.signedInAs}</p>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <span
