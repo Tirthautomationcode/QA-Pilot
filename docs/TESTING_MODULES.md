@@ -169,4 +169,6 @@ Compares a run with the previous completed run of the same **origin** (host and 
 
 `apps/worker/src/acceptance.int.test.ts` runs a Deep audit (Chromium + Firefox, 375/768/1366) of `fixtures/test-site` with AI off, using its own temporary database. `expected-bugs.json` carries a fingerprint regex per planted bug. It asserts: recall of at least 90% (bugs that need an AI provider are excluded), no Critical/High confirmed bug that is not a planted one, the one-off `/api/once` failure never confirmed, the contact submit blocked by the SafetyGuard, and no POST reaching the server.
 
-Last result: 95.0% (38 of 40). Known misses: `bad-param-500` (`/services?id=abc` is not probed in this run) and `back-trap` (the broken-Back journey to `/press-kit` is not built without the AI journey planner).
+Last result: 100% (40 of 40). `typo` and `lorem-ipsum` need an AI provider and are not counted.
+
+Two gaps found by this check and fixed: the malformed-parameter probe now covers more pages (5 / 15 / 40 by mode, `malformedParamPages`) because it needs no browser, and the deterministic journey planner now spends spare slots on pages no journey has reached yet. The malformed-parameter finding also points at the page, not the probe address, so a re-check can reproduce it.

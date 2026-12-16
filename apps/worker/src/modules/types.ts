@@ -78,6 +78,8 @@ export interface ModuleLimits {
   interactivePerPage: number;
   externalLinks: number;
   negativeSamplePages: number;
+  /** Pages that get the cheap malformed-parameter GET probes (no browser needed). */
+  malformedParamPages: number;
   rapidClickButtons: number;
   /** Pages scanned by the UI / Visual module. */
   uiPages: number;

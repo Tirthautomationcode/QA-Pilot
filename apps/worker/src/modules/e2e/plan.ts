@@ -49,25 +49,42 @@ export async function planDeterministic(ctx: ModuleContext, max: number): Promis
     const nav = (await internalLinks(page, known, 'nav')).filter((u) => u !== homeUrl);
     const contact = pages.map((p) => normalizeCrawlUrl(p.url) ?? p.url).find(isContact);
     const navMax = contact && max > 1 ? max - 1 : max;
-    for (const target of nav) {
-      if (journeys.length >= navMax) break;
-      const steps: Journey['steps'] = [
+    // Every section page is visited once so we know which pages it links to.
+    const inners = new Map<string, string[]>();
+    for (const target of nav.slice(0, navMax)) {
+      const v = await visit(page, target);
+      const found =
+        !v.error && (v.status ?? 200) < 400
+          ? (await internalLinks(page, known, 'main')).filter((u) => u !== target && u !== homeUrl)
+          : [];
+      inners.set(target, found);
+    }
+    const journey = (target: string, inner?: string): Journey => ({
+      name: `Home → ${pathOf(target)}${inner ? ` → ${pathOf(inner)}` : ''}`,
+      steps: [
         { action: 'goto', url: homeUrl },
         { action: 'click', url: target },
-      ];
-      const v = await visit(page, target);
-      if (!v.error && (v.status ?? 200) < 400) {
-        const inner = (await internalLinks(page, known, 'main')).find(
-          (u) => u !== target && u !== homeUrl,
-        );
-        if (inner) steps.push({ action: 'click', url: inner });
+        ...(inner ? [{ action: 'click' as const, url: inner }] : []),
+      ],
+      endsWithRestrictedAction: false,
+      source: 'deterministic',
+    });
+    // One journey per section first, then spare slots go to pages no journey has reached yet,
+    // so deeper pages (for example an archive or press page) are walked too.
+    const reached = new Set<string>();
+    for (const [target, found] of inners) {
+      if (journeys.length >= navMax) break;
+      journeys.push(journey(target, found[0]));
+      reached.add(target);
+      if (found[0]) reached.add(found[0]);
+    }
+    for (const [target, found] of inners) {
+      for (const inner of found) {
+        if (journeys.length >= navMax) break;
+        if (reached.has(inner)) continue;
+        journeys.push(journey(target, inner));
+        reached.add(inner);
       }
-      journeys.push({
-        name: `Home → ${pathOf(target)}${steps[2] ? ` → ${pathOf(steps[2].url)}` : ''}`,
-        steps,
-        endsWithRestrictedAction: false,
-        source: 'deterministic',
-      });
     }
     if (contact && journeys.length < max && !journeys.some((j) => j.steps.at(-1)?.url === contact))
       journeys.push({

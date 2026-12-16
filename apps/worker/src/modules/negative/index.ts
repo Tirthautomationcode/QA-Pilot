@@ -65,9 +65,12 @@ async function runNegative(ctx: ModuleContext): Promise<void> {
   const context = await ctx.newContext();
   try {
     await notFoundPage(ctx, context);
-    for (const ref of samples) {
+    for (const ref of usable.slice(0, ctx.limits.malformedParamPages)) {
       await ctx.guard.assertActive();
       await malformedParams(ctx, ref);
+    }
+    for (const ref of samples) {
+      await ctx.guard.assertActive();
       await reflection(ctx, context, ref);
     }
     const searchDone = new Set<string>();
@@ -211,7 +214,8 @@ async function malformedParams(ctx: ModuleContext, ref: PageRef): Promise<void> 
       testingType: 'negative',
       ruleId: 'negative.malformed-param',
       fingerprint: `bad-param:${new URL(ref.url).pathname}:${m.param}`,
-      url,
+      // The page itself, so a re-check probes it again; the probe address is in the steps below.
+      url: ref.url,
       pageScreen: ref.title ?? pathOf(ref.url),
       section: 'Page URL',
       title: `Server error for ${shown}`.slice(0, 80),
