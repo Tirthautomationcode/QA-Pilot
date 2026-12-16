@@ -161,6 +161,6 @@ Exports (`GET /api/runs/:id/export/pdf|xlsx|csv`): PDF (landscape, branded, scre
 
 Compares a run with the previous completed run of the same **origin** (host and port).
 
-- **Bug classification:** each confirmed bug is `new` or `still_open`. Bugs from the earlier run that no longer appear are `fixed`, but only if the testing type ran again, the current mode is not shallower, and the page still exists. Otherwise they are listed as "not re-checked".
+- **Bug classification:** each confirmed bug is `new` or `still_open`. Bugs from the earlier run that no longer appear are `fixed`, but only if the testing type ran again, every viewport and browser it was seen in was tested again, the current mode is not shallower, and the page still exists. Otherwise they are listed as "not re-checked".
 - **Visual diff:** key pages are screenshotted and compared with the baseline using pixelmatch. A change above 0.3% of pixels creates an observation with a diff image.
 - **Shared-component drift:** header, nav and footer structure is compared across pages (at least 3 pages, majority 60%). Drift is always an observation, never a confirmed bug.

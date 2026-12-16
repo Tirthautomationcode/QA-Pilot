@@ -1,6 +1,6 @@
 import { fromJson, prisma, toJson } from '@qa-pilot/db';
 import { RunConfigSchema } from '@qa-pilot/shared';
-import { classifyBugs, type BugLite } from '../modules/regression/classify';
+import { classifyBugs, parseEnvironments, type BugLite } from '../modules/regression/classify';
 import { findBaselineRun } from '../modules/regression';
 
 /** What the report shows about the comparison with the previous run of the same site. */
@@ -20,11 +20,17 @@ const lite = (b: {
   testingType: string;
   url: string;
   affectedPages: string;
+  affectedViewports: string;
+  evidence: string;
 }): BugLite => ({
   fingerprint: b.fingerprint,
   testingType: b.testingType,
   url: b.url,
   affectedPages: fromJson<string[]>(b.affectedPages, []),
+  ...parseEnvironments(
+    fromJson<string[]>(b.affectedViewports, []),
+    fromJson<{ environments?: string[] }>(b.evidence, {}).environments ?? [],
+  ),
 });
 
 /**
@@ -56,6 +62,8 @@ export async function applyBaseline(
   const c = classifyBugs(current.map(lite), previous.map(lite), {
     ranTypes: new Set(cfg.testingTypes),
     pagesNow: new Set(pages.map((p) => p.url)),
+    widthsNow: new Set(cfg.viewports),
+    browsersNow: new Set(cfg.browsers.map((b) => b.toLowerCase())),
     previousMode: prevCfg.mode,
     currentMode: cfg.mode,
   });

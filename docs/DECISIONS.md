@@ -47,3 +47,4 @@
 - **loading.tsx**: unknown run ids return HTTP 200 (streamed) but show the "Not found" heading.
 - **Stale runs (Phase 10)**: runs left `running` by a crashed worker are marked failed at worker start (they cannot resume).
 - **Concurrency**: `WORKER_CONCURRENCY` (1–8, default 1). Tested with 3 concurrent runs; each run uses its own browser pool and guard.
+- **Regression "Fixed" needs the same environment (post-Phase 10 fix)**: a bug seen at a viewport or in a browser the current run did not test is "not re-checked", never "fixed". Found when a run with 2 viewports reported 5 tap-target bugs from a 13-viewport baseline as fixed. Widths 280/640/1366 are always probed by modules, so they never block. Unknown environments don't block.

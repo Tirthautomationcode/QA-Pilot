@@ -13,7 +13,6 @@ for (const d of ['data', 'storage']) mkdirSync(d, { recursive: true });
 
 run('pnpm --filter @qa-pilot/db exec prisma generate');
 run('pnpm --filter @qa-pilot/db exec prisma db push --skip-generate');
-run(
-  'pnpm exec playwright install chromium firefox webkit || echo "Playwright not installed yet (added in Phase 2) - skipping"',
-);
+// Playwright is a dependency of the worker, not of the repo root.
+run('pnpm --filter @qa-pilot/worker exec playwright install chromium firefox webkit');
 console.log('\nSetup complete. Run: pnpm dev');

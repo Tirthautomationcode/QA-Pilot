@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
-import { classifyBugs, type BugLite } from './classify';
+import { classifyBugs, parseEnvironments, type BugLite } from './classify';
 import { findDrift, type ComponentPrint, type PagePrints } from './drift';
 import { diffImages } from './visual';
 
@@ -116,5 +116,45 @@ describe('baseline classification', () => {
     const shallow = classifyBugs([], [bug('c')], { ...ctx, currentMode: 'quick' });
     expect(shallow.fixed).toEqual([]);
     expect(shallow.notRechecked).toHaveLength(1);
+  });
+});
+
+describe('environment coverage', () => {
+  const ctx = {
+    ranTypes: new Set(['ui']),
+    pagesNow: new Set(['https://x.test/']),
+    previousMode: 'standard',
+    currentMode: 'standard',
+    widthsNow: new Set([1366, 390]),
+    browsersNow: new Set(['chromium']),
+  };
+  const bug = (widths: number[], browsers: string[]) => ({
+    fingerprint: 'fp',
+    testingType: 'ui',
+    url: 'https://x.test/',
+    affectedPages: [],
+    widths,
+    browsers,
+  });
+  it('is fixed when every environment of the bug was tested again', () => {
+    expect(classifyBugs([], [bug([1366, 390], ['chromium'])], ctx).fixed).toHaveLength(1);
+  });
+  it('is not re-checked when the bug was seen at a viewport that was not tested now', () => {
+    const c = classifyBugs([], [bug([768], ['chromium'])], ctx);
+    expect(c.fixed).toHaveLength(0);
+    expect(c.notRechecked).toHaveLength(1);
+  });
+  it('is not re-checked when the bug was seen in a browser that was not tested now', () => {
+    expect(classifyBugs([], [bug([1366], ['firefox'])], ctx).notRechecked).toHaveLength(1);
+  });
+  it('always-probed widths and unknown environments do not block', () => {
+    expect(classifyBugs([], [bug([280, 640], [])], ctx).fixed).toHaveLength(1);
+    expect(classifyBugs([], [bug([], [])], ctx).fixed).toHaveLength(1);
+  });
+  it('parses labels', () => {
+    expect(parseEnvironments(['1366×768', '390×800'], ['chromium · 1366×768'])).toEqual({
+      widths: [1366, 390],
+      browsers: ['chromium'],
+    });
   });
 });

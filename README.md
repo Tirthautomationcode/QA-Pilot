@@ -6,7 +6,7 @@ AI-powered website QA testing portal: paste a URL, get a client-ready QA report.
 
 ```bash
 pnpm install
-pnpm run setup   # creates .env, the SQLite DB (data/qa-pilot.db); installs Playwright browsers from Phase 2
+pnpm run setup   # creates .env, the SQLite DB (data/qa-pilot.db); installs the Playwright browsers (Chromium, Firefox, WebKit)
 pnpm dev         # web on http://localhost:3000 + worker
 ```
 
