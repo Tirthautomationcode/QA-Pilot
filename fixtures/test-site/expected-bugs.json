@@ -1,269 +1,314 @@
 {
-  "note": "Planted bugs. Phases 3-5 modules detect the ones in their scope; the rest arrive in later phases.",
+  "note": "Planted bugs. 'fingerprint' is a regex matched against detected bug fingerprints (confirmed or observation). 'requires': ai = needs an AI provider, firefox = needs Firefox, safety / intermittent = checked specially.",
   "bugs": [
     {
       "id": "broken-link",
       "page": "/",
       "type": "Navigation",
-      "description": "Link to /broken-link returns 404"
+      "description": "Link to /broken-link returns 404",
+      "fingerprint": "^broken-page:.*/broken-link$"
     },
     {
       "id": "broken-image",
       "page": "/",
       "type": "UI/Visual",
-      "description": "Hero image 404"
+      "description": "Hero image 404",
+      "fingerprint": "^broken-image:.*missing-hero"
     },
     {
       "id": "dead-button",
       "page": "/",
       "type": "Functional",
-      "description": "'Learn more' button does nothing"
+      "description": "'Learn more' button does nothing",
+      "fingerprint": "^dead-click:#dead-button"
     },
     {
       "id": "missing-alt",
       "page": "/",
       "type": "Accessibility",
-      "description": "Logo image has no alt"
+      "description": "Logo image has no alt",
+      "fingerprint": "^axe:image-alt"
     },
     {
       "id": "low-contrast",
       "page": "/",
       "type": "Accessibility",
-      "description": "#bbb on white text"
+      "description": "#bbb on white text",
+      "fingerprint": "^axe:color-contrast"
     },
     {
       "id": "console-error",
       "page": "/",
       "type": "API",
-      "description": "Console error on load"
+      "description": "Console error on load",
+      "fingerprint": "^console:api\\.console-error"
     },
     {
       "id": "failing-api",
       "page": "/",
       "type": "API",
-      "description": "fetch /api/fail returns 500"
+      "description": "fetch /api/fail returns 500",
+      "fingerprint": "^api-failed:.*/api/fail"
     },
     {
       "id": "overlap",
       "page": "/",
       "type": "UI/Visual",
-      "description": "Two links overlap"
+      "description": "Two links overlap",
+      "fingerprint": "^overlap:"
     },
     {
       "id": "overflow-375",
       "page": "/about",
       "type": "Responsive",
-      "description": "900px block overflows at 375px"
+      "description": "900px block overflows at 375px",
+      "fingerprint": "^h-overflow:"
     },
     {
       "id": "typo",
       "page": "/about",
       "type": "Content",
-      "description": "'teem' instead of 'team'"
+      "description": "'teem' instead of 'team'",
+      "requires": "ai"
     },
     {
       "id": "soft-404",
       "page": "/soft-404-page",
       "type": "Functional",
-      "description": "Returns 200 with 'not found' content"
+      "description": "Returns 200 with 'not found' content",
+      "fingerprint": "^soft-404:"
     },
     {
       "id": "lorem-ipsum",
       "page": "/services/audit",
       "type": "Content",
-      "description": "Placeholder text"
+      "description": "Placeholder text",
+      "requires": "ai"
     },
     {
       "id": "old-copyright",
       "page": "*",
       "type": "Content",
-      "description": "Footer says © 2019"
+      "description": "Footer says © 2019",
+      "fingerprint": "^uat\\.stale-copyright"
     },
     {
       "id": "guarded-submit",
       "page": "/contact",
       "type": "Safety",
-      "description": "Form with submit button; must be blocked, never submitted"
+      "description": "Form with submit button; must be blocked, never submitted",
+      "requires": "safety"
     },
     {
       "id": "reflected-xss",
       "page": "/search",
       "type": "Security",
-      "description": "Search term reflected unescaped"
+      "description": "Search term reflected unescaped",
+      "fingerprint": "^reflected-input:"
     },
     {
       "id": "bad-param-500",
       "page": "/services?id=abc",
       "type": "Functional",
-      "description": "Malformed id parameter causes HTTP 500"
+      "description": "Malformed id parameter causes HTTP 500",
+      "fingerprint": "^bad-param:/services"
     },
     {
       "id": "broken-external",
       "page": "/",
       "type": "Navigation",
-      "description": "External link to unresolvable host"
+      "description": "External link to unresolvable host",
+      "fingerprint": "^broken-external:"
     },
     {
       "id": "blank-no-noopener",
       "page": "/",
       "type": "Security",
-      "description": "target=_blank without rel=noopener"
+      "description": "target=_blank without rel=noopener",
+      "fingerprint": "^noopener:"
     },
     {
       "id": "anchor-missing",
       "page": "/about",
       "type": "Navigation",
-      "description": "#missing-section has no target"
+      "description": "#missing-section has no target",
+      "fingerprint": "^anchor-missing:"
     },
     {
       "id": "duplicate-modal",
       "page": "/services",
       "type": "Functional",
-      "description": "Rapid clicks stack multiple dialogs"
+      "description": "Rapid clicks stack multiple dialogs",
+      "fingerprint": "^rapid-click:"
     },
     {
       "id": "no-phone-validation",
       "page": "/contact",
       "type": "Functional",
-      "description": "Phone field accepts letters without message"
+      "description": "Phone field accepts letters without message",
+      "fingerprint": "^no-validation:/contact:"
     },
     {
       "id": "distorted-image",
       "page": "/about",
       "type": "UI/Visual",
-      "description": "100x100 image drawn at 300x100"
+      "description": "100x100 image drawn at 300x100",
+      "fingerprint": "^distorted-image:"
     },
     {
       "id": "clipped-text",
       "page": "/about",
       "type": "UI/Visual",
-      "description": "Heading cut off by overflow:hidden"
+      "description": "Heading cut off by overflow:hidden",
+      "fingerprint": "^clipped:"
     },
     {
       "id": "missing-font",
       "page": "/",
       "type": "UI/Visual",
-      "description": "@font-face URL returns 404"
+      "description": "@font-face URL returns 404",
+      "fingerprint": "^font-failed:"
     },
     {
       "id": "inconsistent-button",
       "page": "/services",
       "type": "UI/Visual",
-      "description": "One of five .btn buttons has a different radius and font size"
+      "description": "One of five .btn buttons has a different radius and font size",
+      "fingerprint": "^style:button\\.btn"
     },
     {
       "id": "small-tap-target",
       "page": "/",
       "type": "Responsive",
-      "description": "14x14px link"
+      "description": "14x14px link",
+      "fingerprint": "^tap-target:#info-icon"
     },
     {
       "id": "broken-mobile-menu",
       "page": "/broken-menu",
       "type": "Navigation",
-      "description": "Hamburger button does nothing at <=600px"
+      "description": "Hamburger button does nothing at <=600px",
+      "fingerprint": "^mobile-menu:does-not-open"
     },
     {
       "id": "firefox-hidden",
       "page": "/",
       "type": "UI/Visual",
-      "description": "#promo hidden only in Firefox via @supports (-moz-appearance:none)"
+      "description": "#promo hidden only in Firefox via @supports (-moz-appearance:none)",
+      "fingerprint": "^xbrowser:",
+      "requires": "firefox"
     },
     {
       "id": "unlabeled-input",
       "page": "/contact",
       "type": "Accessibility",
-      "description": "Text input without a label"
+      "description": "Text input without a label",
+      "fingerprint": "^axe:label"
     },
     {
       "id": "heading-skip",
       "page": "/services/audit",
       "type": "Accessibility",
-      "description": "h1 followed by h4"
+      "description": "h1 followed by h4",
+      "fingerprint": "^a11y:heading-skip"
     },
     {
       "id": "no-focus-style",
       "page": "/about",
       "type": "Accessibility",
-      "description": "Link with outline:none"
+      "description": "Link with outline:none",
+      "fingerprint": "^a11y:focus-indicator"
     },
     {
       "id": "keyboard-trap",
       "page": "/trap",
       "type": "Accessibility",
-      "description": "Tab key cancelled in an input"
+      "description": "Tab key cancelled in an input",
+      "fingerprint": "^a11y:keyboard-trap"
     },
     {
       "id": "reduced-motion",
       "page": "/",
       "type": "Accessibility",
-      "description": "Infinite animation ignores prefers-reduced-motion"
+      "description": "Infinite animation ignores prefers-reduced-motion",
+      "fingerprint": "^a11y:reduced-motion"
     },
     {
       "id": "text-resize-clip",
       "page": "/contact",
       "type": "Accessibility",
-      "description": "#hours cut off at 200% text size"
+      "description": "#hours cut off at 200% text size",
+      "fingerprint": "^a11y:text-resize"
     },
     {
       "id": "bad-json",
       "page": "/services",
       "type": "API",
-      "description": "/api/bad-json returns malformed JSON"
+      "description": "/api/bad-json returns malformed JSON",
+      "fingerprint": "^api-json:"
     },
     {
       "id": "slow-api",
       "page": "/services/consulting",
       "type": "API",
-      "description": "/api/slow takes 2.3 s"
+      "description": "/api/slow takes 2.3 s",
+      "fingerprint": "^api-slow:"
     },
     {
       "id": "large-payload",
       "page": "/services/audit",
       "type": "API",
-      "description": "/api/big is over 1 MB"
+      "description": "/api/big is over 1 MB",
+      "fingerprint": "^api-large:"
     },
     {
       "id": "unhandled-rejection",
       "page": "/team/lead",
       "type": "API",
-      "description": "Unhandled promise rejection"
+      "description": "Unhandled promise rejection",
+      "fingerprint": "^console:api\\.uncaught-exception"
     },
     {
       "id": "flaky-api",
       "page": "/hidden-from-nav",
       "type": "API",
-      "description": "/api/flaky answers a plain GET with 500"
+      "description": "/api/flaky answers a plain GET with 500",
+      "fingerprint": "^api-inconsistent:"
     },
     {
       "id": "huge-image",
       "page": "/services/consulting",
       "type": "Performance",
-      "description": "400 KB image displayed at 40px"
+      "description": "400 KB image displayed at 40px",
+      "fingerprint": "^perf:(large|oversized)-image:"
     },
     {
       "id": "uncompressed",
       "page": "*",
       "type": "Performance",
-      "description": "Large text assets served without compression"
+      "description": "Large text assets served without compression",
+      "fingerprint": "^perf:uncompressed:"
     },
     {
       "id": "intermittent-api",
       "page": "/about",
       "type": "API",
-      "description": "/api/once fails on one request only (must end as intermittent, never a confirmed bug)"
+      "description": "/api/once fails on one request only (must end as intermittent, never a confirmed bug)",
+      "requires": "intermittent"
     },
     {
       "id": "dead-end",
       "page": "/dead-end",
       "type": "End-to-End",
-      "description": "Page has no links to any other page"
+      "description": "Page has no links to any other page",
+      "fingerprint": "^e2e\\.dead-end"
     },
     {
       "id": "back-trap",
       "page": "/press-kit",
       "type": "End-to-End",
-      "description": "Page rewrites history; Back does not return to the previous page"
+      "description": "Page rewrites history; Back does not return to the previous page",
+      "fingerprint": "^e2e\\.back"
     }
   ]
 }
