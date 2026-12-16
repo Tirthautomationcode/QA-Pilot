@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "QA_ALLOW_PRIVATE_TARGETS",
+    "DATABASE_URL",
+    "STORAGE_DIR",
+    "AI_PROVIDER",
+    "LOG_LEVEL"
+  ],
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "dist/**"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "test": {}
+  }
+}

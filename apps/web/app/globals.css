@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Dark mode swaps the colour scales instead of repeating `dark:` on every class: the same utilities
+ * (bg-white, text-slate-600, bg-red-50 …) read the variables below. Text/background pairs were checked
+ * with axe-core in both themes (see e2e/portal.e2e.test.ts).
+ */
+.dark {
+  color-scheme: dark;
+  --color-white: #0b1120;
+  --color-slate-50: #111a2e;
+  --color-slate-100: #1b2740;
+  --color-slate-200: #2b3a55;
+  --color-slate-300: #475775;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #a8b5c8;
+  --color-slate-600: #bac5d6;
+  --color-slate-700: #cfd8e5;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-red-50: #3b1219;
+  --color-red-100: #4d1820;
+  --color-red-700: #f87171;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-orange-50: #3b1f0e;
+  --color-orange-700: #fb923c;
+  --color-orange-800: #fed7aa;
+  --color-amber-50: #392a0b;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-blue-50: #10264d;
+  --color-blue-700: #60a5fa;
+  --color-blue-800: #bfdbfe;
+  --color-green-100: #123c27;
+  --color-green-700: #4ade80;
+  --color-green-900: #bbf7d0;
+  --color-indigo-50: #1e1b4b;
+  --color-indigo-600: #818cf8;
+  --color-indigo-700: #a5b4fc;
+  --color-indigo-800: #c7d2fe;
+}

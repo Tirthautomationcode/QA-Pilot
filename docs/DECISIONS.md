@@ -1,0 +1,49 @@
+# Decisions
+
+- **Queue**: in-process `p-queue` behind `JobQueue` (no Redis). Web ↔ worker talk only through SQLite (worker polls `Run.status = queued`; web reads `RunEvent` for SSE).
+- **DB portability**: JSON and enums stored as `String` and validated with Zod, so moving to PostgreSQL only changes the provider + `DATABASE_URL`.
+- **Versions**: Next.js 15, Prisma 6, Zod 3, TypeScript 5.7 (per spec; newer majors exist but are not needed).
+- **Env**: one root `.env` loaded by both apps (`apps/web/next.config.mjs`, `apps/worker/src/env.ts`).
+- **pnpm 12**: dependency build scripts approved via `allowBuilds` in `pnpm-workspace.yaml`.
+- **Husky**: `prepare` installs hooks only if `.git` exists (project is not a git repo yet).
+- **Safer defaults**: subdomains out of crawl scope by default; Edge only if installed.
+- **Worker restart**: runs left `running` are marked `failed` (no resume).
+- **UI kit (Phase 1)**: plain Tailwind + lucide-react instead of shadcn/ui for now (fewer moving parts); shadcn/TanStack Table can be introduced in Phase 8 for the bug table.
+- **Session login**: `storageState` input is deliberately not offered until encrypted-at-rest handling exists (spec §11).
+- **Phase 1 engine is simulated**: the worker only walks the steps with `[dummy]` log lines; it creates no pages/scenarios/bugs.
+- **Cancel**: `DELETE /api/runs/:id` cancels queued runs immediately and sets `cancelRequested` for running ones (worker checks between steps).
+- **Phase 2 pipeline**: Discovery is real; the other steps are reported as "not implemented yet (skipped)" rather than faked (the Phase 1 dummy steps are gone).
+- **Fixture + loopback**: SSRF protection blocks loopback by default. `QA_ALLOW_PRIVATE_TARGETS=true` (dev/test only, logged as a warning event in the run) lets the worker test `fixtures/test-site` (`node fixtures/test-site/server.mjs`, port 4100). Never set it in production.
+- **SSRF and DNS rebinding (Phase 10)**: the guard resolves each host once (cached) and blocks private addresses. The browser resolves DNS itself, so after every response we also compare the address it really connected to (`response.serverAddr()`). A private address poisons the host: all later requests are aborted and an SSRF block is reported. Residual risk: one read-only GET may reach the internal host before detection; its response is never used. Full pinning would need a custom resolver and is out of scope.
+- **Scope**: same host (www ≡ apex) by default; `includeSubdomains` exists in the crawler but is not exposed in the UI.
+- **Payment/mailto/tel URLs** are never visited or clicked; they are recorded as "Blocked – Production Safety Restriction" scenarios. Mutating requests (POST/PUT/PATCH/DELETE) are aborted at the network layer; analytics beacons are allow-listed (`DEFAULT_THIRD_PARTY_POST_ALLOWLIST`).
+- **Service workers are blocked** in every context so no request can bypass interception.
+- **Tests**: `pnpm test` = unit tests (no browser). `pnpm test:int` = Playwright integration tests against the fixture (needs `pnpm run setup`).
+- **Turbo env**: dev-relevant env vars are listed in `globalPassThroughEnv` in `turbo.json`.
+- **Phase 3 findings table**: modules write `Finding` rows (candidates), not `Bug` rows. `Bug` rows are created only by the validation pipeline (Phase 6), so nothing unreproduced is ever presented as a confirmed bug.
+- **Fingerprints** are shared across modules for the same root cause (e.g. `broken-page:<url>` from Smoke and Functional) so Phase 6 can merge them.
+- **robots.txt applies to the link checkers too**: URLs it disallows are skipped and recorded as "Blocked – robots.txt disallows this path".
+- **Evidence**: one screenshot per fingerprint (first occurrence); later occurrences reference it.
+- **Phase 4 shared scan**: UI and Responsive modules use one read-only DOM pass (`ui/scan.ts`) and pure decision functions (`layout-rules.ts`, unit-tested), so thresholds and logic are testable without a browser.
+- **Observations**: heuristic or recommendation-type results (vertical clipping, typography sprawl, small mobile body text, cross-browser height differences, card style outliers) are stored with `kind: 'observation'` in the evidence JSON. Phase 6 must keep them out of confirmed bugs.
+- **No source-level dedup**: the same template-level problem is recorded once per page (screenshot shared per fingerprint) so Phase 6 can list all affected pages and viewports.
+- **Per-browser contexts**: `ctx.forBrowser(id)` returns a context bound to another engine that writes into the same result sink, so cross-browser findings carry the right browser and device.
+- **tsx `__name` helper**: the worker runs under tsx (esbuild `keepNames`), which wraps inner functions of serialized `page.evaluate` callbacks in `__name(...)`. Pages now get a no-op `__name` from the injected helper script; `pool.int.test.ts` guards it. Vitest does not reproduce this, so a real worker run is part of every phase's verification.
+- **Fixture**: the home page links to `/broken-menu` (a page whose menu button does nothing) so the mobile-menu check has something to find; the working menu on every other page must not be reported.
+- **Phase 5 / Lighthouse safety**: Lighthouse drives its own browser tabs, which Playwright's context routing cannot guard. `attachBrowserGuard` attaches to every tab at the DevTools level and applies the same `decideRequest` and SSRF rules, and Lighthouse only ever sees a browser that is already guarded. This is tested with a page that POSTs on load.
+- **Lighthouse runs out of process**: importing the package into the tsx-run worker froze the worker's event loop in the full dev stack (reproducible with turbo + Next dev; the last trace line was `loading Lighthouse` and the heartbeat stopped), although it worked under plain `tsx` and Vitest. It now runs as `node lh-runner.mjs`, with Chrome choosing its own debugging port (`DevToolsActivePort`) and a 150 s hard timeout that kills the browser and reports the stage it was in.
+- **Findings with measured evidence**: performance findings carry their numbers and thresholds in the evidence (the spec lists `metrics` as evidence), and a screenshot only where one exists. Phase 6 must accept metrics as evidence.
+- **axe scope**: WCAG 2.0 to 2.2 A/AA tags only; best-practice rules are not run so that results map to a success criterion. Deterministic checks cover only what axe does not (keyboard, headings, motion, text resize).
+- **Keyboard checks press Tab only**, so they cannot activate anything. A stuck-focus finding needs the same element focused three Tab presses in a row.
+- **Stale runs**: a worker that dies mid-run leaves the run as "running" forever. Recovering such runs at startup is on the Phase 10 hardening list.
+- **Validation (Phase 6)**: dedup happens _before_ re-checking so each root cause is re-run once, not once per page. Re-checking re-runs the module itself on one page (no per-rule re-check code) with persistence off. "Second environment" means the environments already observed across merged findings; no extra active run. Observations and intermittent issues share the `OBS-` numbering so `BUG-` ids stay a clean list of confirmed bugs. If the re-check budget runs out, the issue is shown as an observation, never silently confirmed.
+- **AI layer (Phase 7)**: the prompt goes to the Claude CLI on stdin (no shell quoting or length limits) with `--tools Read` only, in a temp folder holding that call's screenshots. Screenshots for AI are 60% JPEG viewport shots (the "downscale"). AI findings need a verifiable selector or quoted text, otherwise they are dropped; they are never re-run, and a confident "defect" becomes a confirmed bug while "suggestion"s and low-confidence results stay observations. The bug writer works in batches of 8 because each CLI call takes several seconds, and rejects any rewrite that changes facts. The AI cannot return Critical. A contact-page journey is always reserved so the "stop before submit" path is exercised.
+- **Reports (Phase 8)**: a new `packages/report` builds one `ReportData` from the database and renders every output from it (web tabs, CSV, XLSX, PDF), so the numbers can never differ between them. The PDF is made from an escaped HTML template with Playwright, JavaScript off and all network requests refused. Cells that start with `= + - @` get a leading apostrophe in CSV and Excel because bug text can come from the tested site. Quality score = 100 − Σ(weight × confirmed bugs) × min(1, 10 ÷ pages tested): the weighted total is judged per 10 pages so a large site is not punished for its size; observations never count. The score is stored on the run when the Report step finishes. Not included: trace or HAR links (the engine does not record them yet); the Attachments column holds the screenshot links only. Exports are produced on request, not stored.
+- **Regression baseline (Phase 9)**: matched by origin, not `normalizedDomain`, because the latter ignores the port.
+- **"Not re-checked" vs "fixed"**: a bug is only "fixed" if its testing type re-ran at equal or deeper mode and the page still exists.
+- **Drift and visual changes** are observations only (confidence 0.7); they never become confirmed bugs.
+- **Visual threshold** 0.003 (0.3% of pixels): 1% missed realistic changes.
+- **Dark mode**: the Tailwind palette variables are remapped under `.dark`; brand buttons use fixed hex colors so they don't flip.
+- **loading.tsx**: unknown run ids return HTTP 200 (streamed) but show the "Not found" heading.
+- **Stale runs (Phase 10)**: runs left `running` by a crashed worker are marked failed at worker start (they cannot resume).
+- **Concurrency**: `WORKER_CONCURRENCY` (1–8, default 1). Tested with 3 concurrent runs; each run uses its own browser pool and guard.

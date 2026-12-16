@@ -1,0 +1,37 @@
+{
+  "name": "@qa-pilot/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests --exclude \"**/*.int.test.ts\" --exclude \"**/node_modules/**\"",
+    "test:int": "vitest run int.test --testTimeout 120000"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@qa-pilot/db": "workspace:*",
+    "@qa-pilot/shared": "workspace:*",
+    "axe-core": "^4.14.1",
+    "dotenv": "^16.4.7",
+    "lighthouse": "^13.8.0",
+    "p-queue": "^8.0.1",
+    "pino": "^9.6.0",
+    "pixelmatch": "^6.0.0",
+    "playwright": "^1.49.1",
+    "pngjs": "^7.0.0",
+    "robots-parser": "^3.0.1",
+    "tldts": "^6.1.70",
+    "web-vitals": "^6.2.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pngjs": "^6.0.5",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "note": "Planted bugs. Phases 3-5 modules detect the ones in their scope; the rest arrive in later phases.",
+  "bugs": [
+    {
+      "id": "broken-link",
+      "page": "/",
+      "type": "Navigation",
+      "description": "Link to /broken-link returns 404"
+    },
+    {
+      "id": "broken-image",
+      "page": "/",
+      "type": "UI/Visual",
+      "description": "Hero image 404"
+    },
+    {
+      "id": "dead-button",
+      "page": "/",
+      "type": "Functional",
+      "description": "'Learn more' button does nothing"
+    },
+    {
+      "id": "missing-alt",
+      "page": "/",
+      "type": "Accessibility",
+      "description": "Logo image has no alt"
+    },
+    {
+      "id": "low-contrast",
+      "page": "/",
+      "type": "Accessibility",
+      "description": "#bbb on white text"
+    },
+    {
+      "id": "console-error",
+      "page": "/",
+      "type": "API",
+      "description": "Console error on load"
+    },
+    {
+      "id": "failing-api",
+      "page": "/",
+      "type": "API",
+      "description": "fetch /api/fail returns 500"
+    },
+    {
+      "id": "overlap",
+      "page": "/",
+      "type": "UI/Visual",
+      "description": "Two links overlap"
+    },
+    {
+      "id": "overflow-375",
+      "page": "/about",
+      "type": "Responsive",
+      "description": "900px block overflows at 375px"
+    },
+    {
+      "id": "typo",
+      "page": "/about",
+      "type": "Content",
+      "description": "'teem' instead of 'team'"
+    },
+    {
+      "id": "soft-404",
+      "page": "/soft-404-page",
+      "type": "Functional",
+      "description": "Returns 200 with 'not found' content"
+    },
+    {
+      "id": "lorem-ipsum",
+      "page": "/services/audit",
+      "type": "Content",
+      "description": "Placeholder text"
+    },
+    {
+      "id": "old-copyright",
+      "page": "*",
+      "type": "Content",
+      "description": "Footer says © 2019"
+    },
+    {
+      "id": "guarded-submit",
+      "page": "/contact",
+      "type": "Safety",
+      "description": "Form with submit button; must be blocked, never submitted"
+    },
+    {
+      "id": "reflected-xss",
+      "page": "/search",
+      "type": "Security",
+      "description": "Search term reflected unescaped"
+    },
+    {
+      "id": "bad-param-500",
+      "page": "/services?id=abc",
+      "type": "Functional",
+      "description": "Malformed id parameter causes HTTP 500"
+    },
+    {
+      "id": "broken-external",
+      "page": "/",
+      "type": "Navigation",
+      "description": "External link to unresolvable host"
+    },
+    {
+      "id": "blank-no-noopener",
+      "page": "/",
+      "type": "Security",
+      "description": "target=_blank without rel=noopener"
+    },
+    {
+      "id": "anchor-missing",
+      "page": "/about",
+      "type": "Navigation",
+      "description": "#missing-section has no target"
+    },
+    {
+      "id": "duplicate-modal",
+      "page": "/services",
+      "type": "Functional",
+      "description": "Rapid clicks stack multiple dialogs"
+    },
+    {
+      "id": "no-phone-validation",
+      "page": "/contact",
+      "type": "Functional",
+      "description": "Phone field accepts letters without message"
+    },
+    {
+      "id": "distorted-image",
+      "page": "/about",
+      "type": "UI/Visual",
+      "description": "100x100 image drawn at 300x100"
+    },
+    {
+      "id": "clipped-text",
+      "page": "/about",
+      "type": "UI/Visual",
+      "description": "Heading cut off by overflow:hidden"
+    },
+    {
+      "id": "missing-font",
+      "page": "/",
+      "type": "UI/Visual",
+      "description": "@font-face URL returns 404"
+    },
+    {
+      "id": "inconsistent-button",
+      "page": "/services",
+      "type": "UI/Visual",
+      "description": "One of five .btn buttons has a different radius and font size"
+    },
+    {
+      "id": "small-tap-target",
+      "page": "/",
+      "type": "Responsive",
+      "description": "14x14px link"
+    },
+    {
+      "id": "broken-mobile-menu",
+      "page": "/broken-menu",
+      "type": "Navigation",
+      "description": "Hamburger button does nothing at <=600px"
+    },
+    {
+      "id": "firefox-hidden",
+      "page": "/",
+      "type": "UI/Visual",
+      "description": "#promo hidden only in Firefox via @supports (-moz-appearance:none)"
+    },
+    {
+      "id": "unlabeled-input",
+      "page": "/contact",
+      "type": "Accessibility",
+      "description": "Text input without a label"
+    },
+    {
+      "id": "heading-skip",
+      "page": "/services/audit",
+      "type": "Accessibility",
+      "description": "h1 followed by h4"
+    },
+    {
+      "id": "no-focus-style",
+      "page": "/about",
+      "type": "Accessibility",
+      "description": "Link with outline:none"
+    },
+    {
+      "id": "keyboard-trap",
+      "page": "/trap",
+      "type": "Accessibility",
+      "description": "Tab key cancelled in an input"
+    },
+    {
+      "id": "reduced-motion",
+      "page": "/",
+      "type": "Accessibility",
+      "description": "Infinite animation ignores prefers-reduced-motion"
+    },
+    {
+      "id": "text-resize-clip",
+      "page": "/contact",
+      "type": "Accessibility",
+      "description": "#hours cut off at 200% text size"
+    },
+    {
+      "id": "bad-json",
+      "page": "/services",
+      "type": "API",
+      "description": "/api/bad-json returns malformed JSON"
+    },
+    {
+      "id": "slow-api",
+      "page": "/services/consulting",
+      "type": "API",
+      "description": "/api/slow takes 2.3 s"
+    },
+    {
+      "id": "large-payload",
+      "page": "/services/audit",
+      "type": "API",
+      "description": "/api/big is over 1 MB"
+    },
+    {
+      "id": "unhandled-rejection",
+      "page": "/team/lead",
+      "type": "API",
+      "description": "Unhandled promise rejection"
+    },
+    {
+      "id": "flaky-api",
+      "page": "/hidden-from-nav",
+      "type": "API",
+      "description": "/api/flaky answers a plain GET with 500"
+    },
+    {
+      "id": "huge-image",
+      "page": "/services/consulting",
+      "type": "Performance",
+      "description": "400 KB image displayed at 40px"
+    },
+    {
+      "id": "uncompressed",
+      "page": "*",
+      "type": "Performance",
+      "description": "Large text assets served without compression"
+    },
+    {
+      "id": "intermittent-api",
+      "page": "/about",
+      "type": "API",
+      "description": "/api/once fails on one request only (must end as intermittent, never a confirmed bug)"
+    },
+    {
+      "id": "dead-end",
+      "page": "/dead-end",
+      "type": "End-to-End",
+      "description": "Page has no links to any other page"
+    },
+    {
+      "id": "back-trap",
+      "page": "/press-kit",
+      "type": "End-to-End",
+      "description": "Page rewrites history; Back does not return to the previous page"
+    }
+  ]
+}

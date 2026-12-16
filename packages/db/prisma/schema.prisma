@@ -1,0 +1,175 @@
+// SQLite today; to move to PostgreSQL change `provider` and DATABASE_URL.
+// JSON is stored as String (parsed with Zod helpers) and enums as String so the
+// schema stays portable between SQLite and PostgreSQL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Run {
+  id                     String    @id @default(cuid())
+  targetUrl              String
+  normalizedDomain       String
+  config                 String // JSON: RunConfig
+  status                 String    @default("queued") // queued|running|completed|failed|cancelled
+  progress               Int       @default(0)
+  createdAt              DateTime  @default(now())
+  startedAt              DateTime?
+  finishedAt             DateTime?
+  qualityScore           Int?
+  promptVersion          String?
+  aiProvider             String?
+  regression             String? // JSON: comparison with the previous run (see worker validation/baseline.ts)
+  executiveSummary       String? // JSON: { summary: ExecutiveSummary, source: 'ai' | 'template' }
+  authorizationConfirmed Boolean   @default(false)
+  authorizationAt        DateTime?
+  cancelRequested        Boolean   @default(false)
+  error                  String?
+
+  pages     Page[]
+  scenarios Scenario[]
+  bugs      Bug[]
+  artifacts Artifact[]
+  events    RunEvent[]
+  findings  Finding[]
+
+  @@index([status])
+  @@index([normalizedDomain, createdAt])
+}
+
+model Page {
+  id         String  @id @default(cuid())
+  runId      String
+  url        String
+  title      String?
+  depth      Int     @default(0)
+  statusCode Int?
+  loadTimeMs Int?
+  parentUrl  String?
+  finalUrl   String?
+  contentType String?
+  error      String?
+  run        Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  scenarios  Scenario[]
+
+  @@unique([runId, url])
+}
+
+model Scenario {
+  id            String  @id @default(cuid())
+  runId         String
+  pageId        String?
+  testingType   String
+  name          String
+  browser       String?
+  viewport      String?
+  status        String // passed|failed|blocked|skipped
+  blockedReason String?
+  durationMs    Int     @default(0)
+  details       String? // JSON
+  run           Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  page          Page?   @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([runId, testingType])
+}
+
+model Bug {
+  id               String  @id @default(cuid())
+  runId            String
+  displayId        String // BUG-001
+  // The 12 report fields (spec §7.1); displayId is column 1
+  url              String
+  pageScreen       String
+  sectionComponent String
+  issueTitle       String
+  currentBehavior  String
+  uxImpact         String
+  recommendation   String
+  category         String
+  severity         String
+  deviceScreenSize String
+  attachments      String  @default("[]") // JSON string[]
+  // Internal fields (spec §7.2)
+  stepsToReproduce String  @default("[]")
+  expectedBehavior String  @default("")
+  selector         String?
+  evidence         String  @default("{}")
+  source           String  @default("deterministic")
+  confidence       Float   @default(1)
+  reproducedCount  Int     @default(0)
+  affectedPages    String  @default("[]")
+  affectedViewports String @default("[]")
+  wcagCriterion    String?
+  status           String  @default("confirmed") // confirmed|observation|intermittent
+  testingType      String
+  regressionStatus String? // new|still_open|fixed
+  fingerprint      String?
+  run              Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  artifacts        Artifact[]
+
+  @@index([runId, status])
+}
+
+model Artifact {
+  id         String  @id @default(cuid())
+  runId      String
+  bugId      String?
+  type       String // screenshot|trace|har|lighthouse|pdf|xlsx
+  storageKey String
+  meta       String? // JSON
+  createdAt  DateTime @default(now())
+  run        Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  bug        Bug?    @relation(fields: [bugId], references: [id], onDelete: SetNull)
+
+  @@index([runId])
+}
+
+model RunEvent {
+  id        Int      @id @default(autoincrement())
+  runId     String
+  timestamp DateTime @default(now())
+  level     String   @default("info")
+  message   String
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, id])
+}
+
+/// Candidate bugs produced by test modules. The validation pipeline (Phase 6)
+/// reproduces, dedups and promotes them to Bug rows (or Observations).
+model Finding {
+  id               String   @id @default(cuid())
+  runId            String
+  testingType      String
+  ruleId           String
+  fingerprint      String // same root cause => same fingerprint
+  url              String
+  pageScreen       String
+  sectionComponent String
+  title            String
+  currentBehavior  String
+  expectedBehavior String   @default("")
+  uxImpact         String
+  recommendation   String
+  category         String
+  severity         String // suggested by deterministic rules
+  selector         String?
+  browser          String?
+  viewport         String?
+  deviceScreenSize String
+  stepsToReproduce String   @default("[]")
+  evidence         String   @default("{}") // JSON: screenshotArtifactIds, notes, request, snippet...
+  source           String   @default("deterministic")
+  confidence       Float    @default(1)
+  wcagCriterion    String?
+  recheck          String? // JSON: how to re-run the check in a fresh context
+  createdAt        DateTime @default(now())
+  run              Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, fingerprint])
+  @@index([runId, testingType])
+}
