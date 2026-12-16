@@ -7,6 +7,8 @@ export const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   /** 32 bytes, base64. Encrypts login credentials while a run needs them. Created by `pnpm run setup`. */
   CREDENTIAL_KEY: z.string().optional(),
+  /** Signs portal login cookies. Created by `pnpm run setup`. */
+  SESSION_SECRET: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
   WORKER_POLL_MS: z.coerce.number().int().min(250).default(2000),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(1),

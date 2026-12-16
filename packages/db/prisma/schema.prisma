@@ -177,3 +177,11 @@ model Finding {
   @@index([runId, fingerprint])
   @@index([runId, testingType])
 }
+
+/// People who may sign in to the QA Pilot portal itself. Only a salted scrypt hash is stored.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

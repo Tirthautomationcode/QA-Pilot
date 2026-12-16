@@ -9,6 +9,9 @@ export const FIXTURE_PORT = 4101;
 export const WEB = `http://localhost:${WEB_PORT}`;
 export const FIXTURE = `http://127.0.0.1:${FIXTURE_PORT}`;
 
+/** The portal account the tests log in with (exists only in the temporary database). */
+export const E2E_USER = { email: 'e2e@example.com', password: 'e2e-test-password-1' };
+
 const children: ChildProcess[] = [];
 let storage = '';
 let dbFile = '';
@@ -24,6 +27,7 @@ function env(): NodeJS.ProcessEnv {
     AI_PROVIDER: 'none',
     QA_ALLOW_PRIVATE_TARGETS: 'true',
     NODE_ENV: 'development',
+    SESSION_SECRET: 'e2e-session-secret-not-used-anywhere-else',
   };
 }
 
@@ -65,6 +69,11 @@ export async function startStack(): Promise<{ fixture: { server: import('node:ht
   execSync('pnpm --filter @qa-pilot/db exec prisma db push --skip-generate', {
     cwd: root,
     env: env(),
+    stdio: 'ignore',
+  });
+  execSync(`pnpm run create-user -- ${E2E_USER.email}`, {
+    cwd: root,
+    env: { ...env(), PORTAL_PASSWORD: E2E_USER.password },
     stdio: 'ignore',
   });
   const fx = await import('../../../fixtures/test-site/server.mjs');

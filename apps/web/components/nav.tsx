@@ -1,7 +1,11 @@
+import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { COOKIE_NAME, readSessionToken } from '@/lib/session';
+import { LogoutButton } from './logout-button';
 import { ThemeToggle } from './theme-toggle';
 
-export function Nav() {
+export async function Nav() {
+  const session = await readSessionToken((await cookies()).get(COOKIE_NAME)?.value);
   return (
     <header className="border-b border-slate-200">
       <nav
@@ -12,9 +16,15 @@ export function Nav() {
           QA Pilot
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/history" className="text-sm text-slate-700 hover:underline">
-            History
-          </Link>
+          {session && (
+            <>
+              <Link href="/history" className="text-sm text-slate-700 hover:underline">
+                History
+              </Link>
+              <span className="text-sm text-slate-600">{session.email}</span>
+              <LogoutButton />
+            </>
+          )}
           <ThemeToggle />
         </div>
       </nav>

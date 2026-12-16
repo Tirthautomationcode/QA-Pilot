@@ -188,6 +188,12 @@ importers:
       '@eslint/js':
         specifier: ^9.17.0
         version: 9.39.5
+      '@qa-pilot/db':
+        specifier: workspace:*
+        version: link:packages/db
+      '@qa-pilot/shared':
+        specifier: workspace:*
+        version: link:packages/shared
       dotenv:
         specifier: ^16.4.7
         version: 16.6.1

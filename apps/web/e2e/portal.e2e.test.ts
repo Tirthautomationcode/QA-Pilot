@@ -3,10 +3,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
 import { BUG_COLUMNS } from '@qa-pilot/shared';
 import { seriousViolations, setTheme } from './a11y';
-import { FIXTURE, WEB, fixtureControl, startStack, stopStack } from './stack';
+import { E2E_USER, FIXTURE, WEB, fixtureControl, startStack, stopStack } from './stack';
 
 let browser: Browser;
 let page: Page;
+
+async function logIn(p: Page, email = E2E_USER.email, password = E2E_USER.password) {
+  await p.goto(`${WEB}/login`);
+  await p.getByLabel('Email').fill(email);
+  await p.getByLabel('Password').fill(password);
+  await p.getByRole('button', { name: 'Log in' }).click();
+}
 let fixture: { server: import('node:http').Server };
 let firstRun = '';
 let secondRun = '';
@@ -28,6 +35,8 @@ beforeAll(async () => {
   page = await (
     await browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true })
   ).newPage();
+  await logIn(page);
+  await page.getByLabel('Website URL').waitFor();
 }, 240_000);
 
 afterAll(async () => {
@@ -49,6 +58,63 @@ async function startRunFromForm(url: string) {
 async function waitForReport() {
   await page.getByRole('link', { name: 'View Report' }).waitFor({ timeout: 600_000 });
 }
+
+describe('portal login', () => {
+  let guest: Page;
+  beforeAll(async () => {
+    guest = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+  });
+  afterAll(async () => {
+    await guest.context().close();
+  });
+
+  it('sends visitors to the login page and keeps the API closed', async () => {
+    for (const url of ['/', '/history', '/runs/anything', '/runs/anything/report']) {
+      await guest.goto(`${WEB}${url}`);
+      expect(new URL(guest.url()).pathname, url).toBe('/login');
+    }
+    for (const url of [
+      '/api/runs',
+      '/api/runs/x',
+      '/api/runs/x/events',
+      '/api/runs/x/export/csv',
+    ]) {
+      expect((await guest.request.get(`${WEB}${url}`)).status(), url).toBe(401);
+    }
+    expect((await guest.request.post(`${WEB}/api/runs`, { data: {} })).status()).toBe(401);
+  });
+
+  it('rejects a wrong password and an unknown email with the same message', async () => {
+    await logIn(guest, E2E_USER.email, 'not-the-password');
+    await guest.getByRole('alert').filter({ hasText: 'Invalid email or password' }).waitFor();
+    const first = await guest.getByRole('alert').first().textContent();
+    await logIn(guest, 'nobody@example.com', 'whatever-123');
+    await guest.getByRole('alert').filter({ hasText: 'Invalid email or password' }).waitFor();
+    expect(await guest.getByRole('alert').first().textContent()).toBe(first);
+    expect(new URL(guest.url()).pathname).toBe('/login');
+  });
+
+  it('logs in, shows the URL form, and logs out again', async () => {
+    await logIn(guest);
+    await guest.getByLabel('Website URL').waitFor();
+    expect(new URL(guest.url()).pathname).toBe('/');
+    await guest.getByText(E2E_USER.email).waitFor();
+    const cookie = (await guest.context().cookies()).find((c) => c.name === 'qp_session');
+    expect(cookie?.httpOnly).toBe(true);
+    await guest.getByRole('button', { name: 'Log out' }).click();
+    await guest.waitForURL(/\/login$/);
+    await guest.goto(WEB);
+    expect(new URL(guest.url()).pathname).toBe('/login');
+  });
+
+  it('the login page passes the accessibility check in both themes', async () => {
+    for (const theme of ['light', 'dark'] as const) {
+      await guest.goto(`${WEB}/login`);
+      await setTheme(guest, theme);
+      expect(await seriousViolations(guest), theme).toEqual([]);
+    }
+  });
+});
 
 describe('login option', () => {
   it('asks for both email and password, and never keeps the password in the page', async () => {

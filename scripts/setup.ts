@@ -17,17 +17,24 @@ const run = (cmd: string, cwd = '.') => {
 
 if (!existsSync('.env')) copyFileSync('.env.example', '.env');
 
-/** Login credentials are encrypted with this key. Created once; never overwritten. */
-function ensureCredentialKey(): void {
+/** Secrets that must exist in .env: created once, never overwritten. */
+function ensureSecret(name: string): void {
   const text = readFileSync('.env', 'utf8');
-  const key = randomBytes(32).toString('base64');
-  if (/^CREDENTIAL_KEY="[^"]+"/m.test(text)) return;
-  if (/^CREDENTIAL_KEY=.*$/m.test(text))
-    writeFileSync('.env', text.replace(/^CREDENTIAL_KEY=.*$/m, `CREDENTIAL_KEY="${key}"`));
-  else appendFileSync('.env', `\nCREDENTIAL_KEY="${key}"\n`);
-  console.log('Created CREDENTIAL_KEY in .env');
+  if (new RegExp(`^${name}="[^"]+"`, 'm').test(text)) return;
+  const value = randomBytes(32).toString('base64');
+  const line = `${name}="${value}"`;
+  const existing = new RegExp(`^${name}=.*$`, 'm');
+  if (existing.test(text))
+    writeFileSync(
+      '.env',
+      text.replace(existing, () => line),
+    );
+  else appendFileSync('.env', `\n${line}\n`);
+  console.log(`Created ${name} in .env`);
 }
-ensureCredentialKey();
+ensureSecret('CREDENTIAL_KEY'); // encrypts login details entered for protected sites
+ensureSecret('SESSION_SECRET'); // signs the portal login cookie
+
 config({ path: '.env' });
 for (const d of ['data', 'storage']) mkdirSync(d, { recursive: true });
 
@@ -35,4 +42,5 @@ run('pnpm --filter @qa-pilot/db exec prisma generate');
 run('pnpm --filter @qa-pilot/db exec prisma db push --skip-generate');
 // Playwright is a dependency of the worker, not of the repo root.
 run('pnpm --filter @qa-pilot/worker exec playwright install chromium firefox webkit');
-console.log('\nSetup complete. Run: pnpm dev');
+console.log('\nSetup complete. Create your portal login with: pnpm run create-user -- <email>');
+console.log('Then run: pnpm dev');
