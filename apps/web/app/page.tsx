@@ -7,7 +7,9 @@ export default function Home() {
       <p className="mt-2 mb-8 text-slate-600">
         Paste a website URL and get an evidence-based QA report, tested like a senior QA lead.
       </p>
-      <StartForm />
+      <div className="glass rounded-2xl p-6 md:p-8">
+        <StartForm />
+      </div>
     </main>
   );
 }

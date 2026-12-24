@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const INPUT = 'w-full rounded border border-slate-300 px-3 py-2';
+const INPUT = 'glass-field w-full rounded-lg px-3 py-2';
 
 export function LoginForm() {
   const router = useRouter();

@@ -47,7 +47,7 @@ export function BugDrawer({ bug, onClose }: { bug: ReportBug; onClose: () => voi
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-title"
-        className="h-full w-full max-w-xl overflow-y-auto bg-white p-5 shadow-xl"
+        className="glass-strong h-full w-full max-w-xl overflow-y-auto rounded-l-2xl p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">

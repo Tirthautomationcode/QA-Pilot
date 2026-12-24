@@ -103,7 +103,7 @@ export function BugTable({
       aria-sort={
         key && sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined
       }
-      className="whitespace-nowrap border-b border-slate-300 bg-slate-50 px-2 py-2 text-left text-xs font-semibold"
+      className="whitespace-nowrap border-b border-slate-300 bg-slate-50/70 px-2 py-2 text-left text-xs font-semibold"
     >
       {key ? (
         <button
@@ -183,7 +183,7 @@ export function BugTable({
           {rows.length} of {bugs.length}
         </p>
       </div>
-      <div className="overflow-x-auto rounded border border-slate-200">
+      <div className="glass overflow-x-auto rounded-xl">
         <table className="min-w-[1400px] text-sm">
           <caption className="sr-only">Bug list. Select a row to open its details.</caption>
           <thead>

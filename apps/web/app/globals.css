@@ -43,3 +43,107 @@
   --color-indigo-700: #a5b4fc;
   --color-indigo-800: #c7d2fe;
 }
+
+/*
+ * Glass theme: a soft gradient backdrop with frosted, translucent panels (.glass, .glass-strong).
+ * Panels stay fairly opaque and text colours are darkened a little on top of the tint, so contrast
+ * still passes the axe check in both themes. Users who ask for less transparency, or browsers
+ * without backdrop-filter, get plain opaque panels.
+ */
+/* Slightly darker muted text on the tinted light backdrop (kept out of dark mode on purpose). */
+:root:not(.dark) {
+  --color-slate-500: #586679;
+}
+:root {
+  --page-base: #f3f5ff;
+  --blob-1: rgb(129 140 248 / 0.55);
+  --blob-2: rgb(56 189 248 / 0.45);
+  --blob-3: rgb(244 114 182 / 0.38);
+  --blob-4: rgb(52 211 153 / 0.32);
+  --glass-bg: rgb(255 255 255 / 0.58);
+  --glass-bg-strong: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(15 23 42 / 0.08);
+  --glass-shadow: 0 8px 32px rgb(49 46 129 / 0.1);
+  --glass-highlight: rgb(255 255 255 / 0.8);
+  --glass-sheen: rgb(255 255 255 / 0.45);
+}
+.dark {
+  --page-base: #070b16;
+  --blob-1: rgb(99 102 241 / 0.55);
+  --blob-2: rgb(14 165 233 / 0.38);
+  --blob-3: rgb(168 85 247 / 0.42);
+  --blob-4: rgb(16 185 129 / 0.24);
+  --glass-bg: rgb(22 32 58 / 0.5);
+  --glass-bg-strong: rgb(13 20 38 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.16);
+  --glass-edge: rgb(0 0 0 / 0.35);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+  --glass-highlight: rgb(255 255 255 / 0.14);
+  --glass-sheen: rgb(255 255 255 / 0.07);
+}
+
+body {
+  background-color: var(--page-base);
+}
+/* Fixed, blurred colour blobs behind everything. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 44% at 10% 6%, var(--blob-1), transparent 72%),
+    radial-gradient(44% 42% at 92% 10%, var(--blob-2), transparent 72%),
+    radial-gradient(50% 46% at 80% 96%, var(--blob-3), transparent 72%),
+    radial-gradient(42% 40% at 4% 92%, var(--blob-4), transparent 72%);
+}
+
+.glass,
+.glass-strong {
+  background: linear-gradient(135deg, var(--glass-sheen), transparent 45%), var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+.glass-strong {
+  background: linear-gradient(135deg, var(--glass-sheen), transparent 45%), var(--glass-bg-strong);
+}
+.glass {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    transition: none;
+  }
+}
+
+/* Soft frosted fields and buttons inside panels. */
+.glass-field {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid var(--glass-edge);
+}
+.dark .glass-field {
+  background: rgb(7 11 22 / 0.55);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--glass-bg-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: var(--color-white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

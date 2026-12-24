@@ -23,7 +23,7 @@ export default async function History() {
           .
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="glass overflow-x-auto rounded-xl p-2">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Past test runs</caption>
             <thead>

@@ -9,7 +9,7 @@ export interface LoginState {
 
 export const EMPTY_LOGIN: LoginState = { enabled: false, email: '', password: '', loginUrl: '' };
 
-const INPUT = 'w-full rounded border border-slate-300 px-3 py-2';
+const INPUT = 'glass-field w-full rounded-lg px-3 py-2';
 
 /** Optional sign-in for protected sites. The password is sent once, encrypted by the server, and deleted after the run. */
 export function LoginFields({
@@ -21,7 +21,7 @@ export function LoginFields({
 }) {
   const set = (patch: Partial<LoginState>) => onChange({ ...value, ...patch });
   return (
-    <fieldset className="space-y-3 rounded border border-slate-200 p-3">
+    <fieldset className="glass-field space-y-3 rounded-xl p-3">
       <legend className="px-1 font-medium">Login (for protected sites)</legend>
       <label className="flex items-center gap-2">
         <input

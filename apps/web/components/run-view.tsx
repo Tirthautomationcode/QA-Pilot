@@ -91,7 +91,7 @@ export function RunView({ initial }: { initial: RunDto }) {
 
   const current = stepIndexForProgress(live.progress, live.status);
   const stat = (label: string, value: number) => (
-    <div className="rounded-lg border border-slate-200 p-3">
+    <div className="glass rounded-xl p-3">
       <div className="text-2xl font-semibold">{value}</div>
       <div className="text-xs text-slate-600">{label}</div>
     </div>
@@ -221,7 +221,7 @@ export function RunView({ initial }: { initial: RunDto }) {
         <section aria-label="Activity log">
           <h2 className="mb-2 font-medium">Activity</h2>
           <div
-            className="h-72 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs"
+            className="h-72 overflow-auto glass rounded-xl p-3 font-mono text-xs"
             role="log"
             aria-live="polite"
             tabIndex={0}

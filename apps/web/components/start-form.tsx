@@ -40,7 +40,7 @@ const MODES = [
 ] as const;
 
 const field =
-  'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600';
+  'glass-field rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600';
 
 export function StartForm() {
   const router = useRouter();
@@ -128,7 +128,7 @@ export function StartForm() {
         />
       </div>
 
-      <div className="rounded-lg border border-slate-200">
+      <div className="glass-field rounded-xl">
         <button
           type="button"
           onClick={() => setOpen(!open)}

@@ -12,10 +12,10 @@ const Table = ({
   heads: string[];
   children: ReactNode;
 }) => (
-  <div className="overflow-x-auto rounded border border-slate-200">
+  <div className="glass overflow-x-auto rounded-xl">
     <table className="w-full text-left text-sm">
       <caption className="sr-only">{caption}</caption>
-      <thead className="bg-slate-50">
+      <thead className="bg-slate-50/70">
         <tr>
           {heads.map((h) => (
             <th
@@ -40,7 +40,7 @@ const Empty = ({ children }: { children: ReactNode }) => (
 );
 
 const Card = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="rounded-lg border border-slate-200 p-3">
+  <div className="glass rounded-xl p-3">
     <div className="text-2xl font-semibold">{value}</div>
     <div className="text-xs text-slate-600">{label}</div>
   </div>
@@ -87,7 +87,7 @@ export function SummaryTab({ r }: { r: ReportData }) {
         </h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {SEVERITIES.map((k) => (
-            <div key={k} className="rounded-lg border border-slate-200 p-3">
+            <div key={k} className="glass rounded-xl p-3">
               <SeverityBadge severity={k} />
               <div className="mt-1 text-2xl font-semibold">{s.bugsBySeverity[k]}</div>
             </div>
